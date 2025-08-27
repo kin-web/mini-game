@@ -1,3 +1,5 @@
+// File: js/script.js
+
 document.addEventListener('DOMContentLoaded', () => {
     const gameBoard = document.getElementById('gameBoard');
     const movesDisplay = document.getElementById('moves');
@@ -6,13 +8,30 @@ document.addEventListener('DOMContentLoaded', () => {
     const winMessage = document.getElementById('winMessage');
     const finalMoves = document.getElementById('finalMoves');
 
+    // Tambahkan elemen baru untuk pesan kalah
+    const loseMessage = document.createElement('div');
+    loseMessage.className = 'win-message'; // Re-use win-message style for now
+    loseMessage.id = 'loseMessage';
+    loseMessage.style.display = 'none';
+    loseMessage.innerHTML = '<h2>😭 Game Over!</h2><p>You ran out of moves!</p>';
+    document.querySelector('.game-container').insertBefore(loseMessage, winMessage); // Insert before win message
+
     let moves = 0;
     let pairsFound = 0;
     let flippedCards = [];
     let canFlip = true;
     
+    // --- Tambahan untuk sistem kalah ---
+    const MAX_MOVES = 25; // Tentukan batas gerakan Anda di sini
+    let movesRemainingDisplay; // Untuk menampilkan sisa gerakan
+
     // Card symbols (8 pairs)
     const symbols = ['⭐', '🚀', '🎮', '💎', '🎯', '🔑', '🎨', '🌟'];
+
+    // --- Tambahan untuk suara ---
+    const clickSound = new Audio('assets/klik.mp3'); // Memuat suara klik
+    const winSound = new Audio('assets/winner.mp3'); // Memuat suara menang
+    const loseSound = new Audio('assets/loser.mp3'); // Memuat suara kalah
     
     function initializeGame() {
         gameBoard.innerHTML = '';
@@ -24,6 +43,22 @@ document.addEventListener('DOMContentLoaded', () => {
         movesDisplay.textContent = moves;
         pairsDisplay.textContent = pairsFound;
         winMessage.style.display = 'none';
+        loseMessage.style.display = 'none'; // Pastikan pesan kalah juga disembunyikan
+
+        // --- Tambahan untuk sistem kalah ---
+        // Tambahkan display untuk sisa gerakan jika belum ada
+        if (!document.getElementById('movesRemaining')) {
+            const gameStats = document.querySelector('.game-stats');
+            const movesRemainingStat = document.createElement('div');
+            movesRemainingStat.className = 'stat';
+            movesRemainingStat.innerHTML = `Remaining: <span id="movesRemaining">${MAX_MOVES}</span>`;
+            gameStats.appendChild(movesRemainingStat);
+            movesRemainingDisplay = document.getElementById('movesRemaining');
+        } else {
+            movesRemainingDisplay = document.getElementById('movesRemaining');
+            movesRemainingDisplay.textContent = MAX_MOVES;
+        }
+        // --- Akhir tambahan ---
         
         // Create duplicate symbols array and shuffle
         let cardSymbols = [...symbols, ...symbols];
@@ -68,11 +103,18 @@ document.addEventListener('DOMContentLoaded', () => {
         card.classList.add('flipped');
         flippedCards.push(card);
         
+        // Mainkan suara saat kartu diklik
+        clickSound.play();
+        
         if (flippedCards.length === 2) {
             canFlip = false;
             moves++;
             movesDisplay.textContent = moves;
             
+            // --- Tambahan untuk sistem kalah ---
+            movesRemainingDisplay.textContent = MAX_MOVES - moves;
+            // --- Akhir tambahan ---
+
             setTimeout(checkMatch, 1000);
         }
     }
@@ -101,12 +143,29 @@ document.addEventListener('DOMContentLoaded', () => {
         
         flippedCards = [];
         canFlip = true;
+
+        // --- Tambahan untuk sistem kalah ---
+        // Periksa kondisi kalah setelah setiap pasangan diperiksa (baik cocok atau tidak)
+        if (pairsFound < 8 && moves >= MAX_MOVES) {
+            setTimeout(showLoseMessage, 500);
+        }
+        // --- Akhir tambahan ---
     }
     
     function showWinMessage() {
         finalMoves.textContent = moves;
         winMessage.style.display = 'block';
+        winSound.play(); // Mainkan suara menang
+        canFlip = false; // Nonaktifkan flipping setelah menang
     }
+
+    // --- Tambahan untuk sistem kalah ---
+    function showLoseMessage() {
+        loseMessage.style.display = 'block';
+        loseSound.play(); // Mainkan suara kalah
+        canFlip = false; // Nonaktifkan flipping setelah kalah
+    }
+    // --- Akhir tambahan ---
     
     // Event listeners
     restartBtn.addEventListener('click', initializeGame);

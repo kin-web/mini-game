@@ -124,12 +124,27 @@ button:active {
 
 .win-message {
     display: none;
-    background: #28a745;
+    background: #28a745; /* Warna hijau untuk menang */
     color: white;
     padding: 20px;
     border-radius: 15px;
     margin: 20px 0;
     animation: pulse 2s infinite;
+}
+
+/* --- Tambahan untuk sistem kalah (jika ingin styling berbeda) --- */
+#loseMessage { /* Menggunakan ID karena kita membuatnya secara dinamis */
+    background: #dc3545; /* Warna merah untuk kalah */
+    animation: shake 0.5s; /* Contoh animasi lain untuk kalah */
+    animation-iteration-count: 3; /* Bergetar 3 kali */
+}
+
+@keyframes shake {
+    0% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    50% { transform: translateX(5px); }
+    75% { transform: translateX(-5px); }
+    100% { transform: translateX(0); }
 }
 
 @keyframes pulse {
